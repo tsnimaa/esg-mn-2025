@@ -29,27 +29,25 @@ const wrap = (s, n = 48) => {
   out.push(line.trim()); return out.join("\n");
 };
 
-// ---------- question groups heatmap ----------
-export function groupsHeatmap(Plot, groups, lang, width) {
-  const m = [T(lang, "Хариулсан", "Answered"), T(lang, "Тийм", "Yes"), T(lang, "Хариулаагүй", "Not answered")];
-  const rows = [];
-  for (const g of groups) {
-    const lab = `${lang === "mn" ? g.group : g.group_en} (${g.n_q})`;
-    rows.push({ lab, m: m[0], v: g.answered, kind: "good" });
-    rows.push({ lab, m: m[1], v: g.yes, kind: "good" });
-    rows.push({ lab, m: m[2], v: g.na, kind: "bad" });
-  }
-  const good = (v) => `color-mix(in srgb, #2a78d6 ${Math.max(8, v)}%, transparent)`;
-  const bad = (v) => `color-mix(in srgb, #eb6834 ${Math.min(100, Math.max(6, v * 2))}%, transparent)`;
+// ---------- question groups: answered bar + Yes marker ----------
+export function groupsHeatmap(Plot, groups, lang, width, questions = []) {
+  const pilOf = new Map(questions.map(q => [q.group, q.pillar]));
+  const g = groups.map(d => ({ ...d, lab: `${lang === "mn" ? d.group : d.group_en} (${d.n_q})`,
+    pil: PILLAR_LABEL[lang][pilOf.get(d.group) || "MS"] }))
+    .sort((a, b) => b.answered - a.answered);
+  const tip = d => `${d.lab}\n${T(lang, "Хариулсан", "Answered")}: ${fmt(d.answered)}\n${T(lang, "Тийм (Тийм/Үгүй асуултаас)", "Yes (of Yes/No questions)")}: ${d.yes == null ? T(lang, "Тийм/Үгүй асуулт байхгүй", "no Yes/No questions") : fmt(d.yes)}\n${T(lang, "Хариулаагүй", "Not answered")}: ${fmt(d.na)}`;
   return Plot.plot({
-    width, height: 560, marginLeft: lang === "mn" ? 270 : 190, marginTop: 30,
-    x: { domain: m, axis: "top", label: null, tickSize: 0 }, y: { domain: groups.map(g => `${lang === "mn" ? g.group : g.group_en} (${g.n_q})`), label: null, tickSize: 0 },
+    caption: T(lang, "Багана = хариулсан хувь · ◆ = «Тийм» гэсэн хувь (Тийм/Үгүй асуултаас)", "Bar = share answered · ◆ = share of Yes answers (Yes/No questions)"),
+    width, height: 26 * g.length + 70, marginLeft: lang === "mn" ? 250 : 180, marginRight: 40,
+    x: { domain: [0, 100], label: T(lang, "Хувь, % →", "Per cent →"), grid: true },
+    y: { domain: g.map(d => d.lab), label: null, tickSize: 0 },
+    color: { domain: Object.values(PILLAR_LABEL[lang]), range: Object.values(PAL.pillar), legend: true },
     marks: [
-      Plot.cell(rows, { x: "m", y: "lab", inset: 1.5, rx: 4,
-        fill: d => d.v == null ? "transparent" : (d.kind === "good" ? good(d.v) : bad(d.v)),
-        stroke: d => d.v == null ? "currentColor" : null, strokeOpacity: 0.15, strokeDasharray: "3,3" }),
-      Plot.text(rows, { x: "m", y: "lab", text: d => fmt(d.v), fontSize: 12, fontWeight: 600 }),
-      Plot.tip(rows, Plot.pointer({ x: "m", y: "lab", title: d => `${d.lab}\n${d.m}: ${fmt(d.v)}` }))
+      Plot.barX(g, { x: 100, y: "lab", fill: "currentColor", fillOpacity: 0.06, rx: 4, insetTop: 4, insetBottom: 4 }),
+      Plot.barX(g, { x: "answered", y: "lab", fill: "pil", fillOpacity: 0.85, rx: 4, insetTop: 4, insetBottom: 4 }),
+      Plot.text(g, { x: "answered", y: "lab", text: d => fmt(d.answered), dx: -18, fill: "white", fontWeight: 700, fontSize: 11 }),
+      Plot.dot(g.filter(d => d.yes != null), { x: "yes", y: "lab", r: 6, fill: "white", stroke: "#1f1f1f", strokeWidth: 2, symbol: "diamond" }),
+      Plot.tip(g, Plot.pointerY({ x: "answered", y: "lab", title: tip }))
     ]
   });
 }
@@ -58,13 +56,13 @@ export function groupsHeatmap(Plot, groups, lang, width) {
 export function questionBars(Plot, questions, lang, width) {
   const q = questions.filter(d => d.type === "Y/N").map(d => ({ ...d, pil: PILLAR_LABEL[lang][d.pillar] }));
   return Plot.plot({
-    width, height: 640, marginLeft: 56, marginRight: 40,
+    width, height: 15 * 31 + 70, marginLeft: 50, marginRight: 40, style: { fontSize: "10px" },
     x: { domain: [0, 100], label: T(lang, "«Тийм» гэж хариулсан компанийн хувь, % →", "Companies answering Yes, % →"), grid: true },
     y: { label: null, domain: q.slice().sort((a, b) => a.yes - b.yes).map(d => d.code).reverse() },
     color: { domain: Object.values(PILLAR_LABEL[lang]), range: Object.values(PAL.pillar), legend: true },
     marks: [
-      Plot.barX(q, { x: "yes", y: "code", fill: "pil", rx: 3, insetTop: 2, insetBottom: 2 }),
-      Plot.text(q, { x: "yes", y: "code", text: d => `${d.yes}%`, dx: 16, fontSize: 11 }),
+      Plot.barX(q, { x: "yes", y: "code", fill: "pil", rx: 2, insetTop: 1.5, insetBottom: 1.5 }),
+      Plot.text(q, { x: "yes", y: "code", text: d => `${d.yes}%`, dx: 14, fontSize: 10 }),
       Plot.tip(q, Plot.pointerY({ x: "yes", y: "code",
         title: d => `${d.code} · ${lang === "mn" ? d.group : d.group_en}\n${lang === "mn" ? wrap(d.question) : ""}\n${T(lang, "Тийм", "Yes")}: ${d.yes}%` })),
       Plot.ruleX([0])
@@ -131,8 +129,13 @@ export function sizeScatter(Plot, firms, lang, metric, sectors, width, highlight
       Plot.dot(f, { x: "assets", y: metric, r: 8, fill: "sector", stroke: "var(--bs-body-bg, white)", strokeWidth: 1.5 }),
       Plot.dot(f.filter(d => d.firm === highlight), { x: "assets", y: metric, r: 15, stroke: "currentColor", strokeWidth: 2.5, fill: "none" }),
       Plot.text(f, { x: "assets", y: metric, text: "firm", dy: -14, fontSize: 10.5, fill: "currentColor", fillOpacity: 0.7 }),
-      Plot.tip(f, Plot.pointer({ x: "assets", y: metric,
-        title: d => `${d.firm} · ${SECTOR_LABEL[lang][d.sector]}\n${T(lang, "Нийт хөрөнгө", "Total assets")}: ${Math.round(d.assets).toLocaleString()} ${T(lang, "тэрбум ₮", "bn MNT")}\n${lab}: ${d[metric]}%` }))
+      Plot.dot(f, Plot.pointer({ x: "assets", y: metric, r: 13, fill: "none", stroke: "sector", strokeWidth: 3 })),
+      Plot.tip(f, Plot.pointer({ x: "assets", y: metric, fontSize: 12,
+        title: d => `${d.firm} · ${SECTOR_LABEL[lang][d.sector]}\n` +
+          `${T(lang, "Нийт хөрөнгө", "Total assets")}: ${Math.round(d.assets).toLocaleString()} ${T(lang, "тэрбум ₮", "bn MNT")}\n` +
+          `${T(lang, "«Тийм» харьцаа", "Yes ratio")}: ${d.yes}%\n${T(lang, "Хариулсан", "Answered")}: ${d.ans}%\n` +
+          `${T(lang, "Тоон асуултад хариулсан", "Number questions answered")}: ${d.qans}%\n` +
+          `${T(lang, "Бүлэг", "Group")}: ${CLUSTER_LABEL[lang][d.cluster]}` }))
     ]
   });
   return { plot, slope };
@@ -169,7 +172,7 @@ export function firmQuestionHeatmap(Plot, answers, firms, questions, lang, secto
   const qmap = new Map(questions.map(q => [q.code, q]));
   const a = answers.filter(d => keep.has(d.firm)).map(d => ({ ...d, st: STATUS_LABEL[lang][d.status], q: qmap.get(d.code) }));
   return Plot.plot({
-    width, height: Math.max(200, 20 * order.length + 90), marginLeft: 50, marginBottom: 50,
+    width, height: Math.max(200, 17 * order.length + 90), marginLeft: 50, marginBottom: 46, marginTop: 10,
     x: { domain: questions.map(q => q.code), label: null, tickRotate: -90, tickSize: 0 },
     y: { domain: order, label: null, tickSize: 0 },
     color: { domain: Object.values(STATUS_LABEL[lang]), range: Object.values(PAL.status), legend: true },
