@@ -4,21 +4,14 @@
     "href": "data.html",
     "title": "Өгөгдөл ба код · Data & code",
     "section": "",
-    "text": "Файл · File\nТайлбар · Description\n\n\n\n\nESG_ANSWERS_2025_RAW.xlsx\n23 компанийн 71 асуултын хариулт (МХБ-ийн загвар) · Answers of 23 companies to the 71 MSE template questions\n\n\nfirm_financials_2025.csv\nСанхүүгийн үзүүлэлтүүд · Financial indicators\n\n\nesg_ifrs_analysis.R\nБүх шинжилгээг давтах R код · R script that reproduces all results\n\n\n\nЭх сурвалж: компаниудын 2025 оны БОНЗ-ын тайлан ба санхүүгийн тайлан (МХБ). · Source: companies’ 2025 ESG reports and financial statements (MSE)."
-  },
-  {
-    "objectID": "data.html#татах-downloads",
-    "href": "data.html#татах-downloads",
-    "title": "Өгөгдөл ба код · Data & code",
-    "section": "",
-    "text": "Файл · File\nТайлбар · Description\n\n\n\n\nESG_ANSWERS_2025_RAW.xlsx\n23 компанийн 71 асуултын хариулт (МХБ-ийн загвар) · Answers of 23 companies to the 71 MSE template questions\n\n\nfirm_financials_2025.csv\nСанхүүгийн үзүүлэлтүүд · Financial indicators\n\n\nesg_ifrs_analysis.R\nБүх шинжилгээг давтах R код · R script that reproduces all results\n\n\n\nЭх сурвалж: компаниудын 2025 оны БОНЗ-ын тайлан ба санхүүгийн тайлан (МХБ). · Source: companies’ 2025 ESG reports and financial statements (MSE)."
+    "text": "Хүснэгтийг эрэмбэлж, хайж болно. · The table can be sorted and searched."
   },
   {
     "objectID": "data.html#компанийн-оноо-company-scores",
     "href": "data.html#компанийн-оноо-company-scores",
     "title": "Өгөгдөл ба код · Data & code",
-    "section": "Компанийн оноо · Company scores",
-    "text": "Компанийн оноо · Company scores\nХүснэгтийг эрэмбэлж, хайж болно. · The table can be sorted and searched."
+    "section": "",
+    "text": "Хүснэгтийг эрэмбэлж, хайж болно. · The table can be sorted and searched."
   },
   {
     "objectID": "data.html#кодыг-ажиллуулах-running-the-code",
