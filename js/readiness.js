@@ -25,7 +25,7 @@ export function coverageChart(Plot, coverage, width) {
   }
   const order = ["S1", "S2"].flatMap(s => AREAS.map(a => `${s} · ${a}`));
   return Plot.plot({
-    width, height: 330, marginLeft: 190, marginRight: 70,
+    width, height: 330, marginLeft: 190, marginRight: 95,
     x: { label: "Number of requirements →", grid: true },
     y: { domain: order, label: null },
     color: { domain: Object.keys(MATCH_COL), range: Object.values(MATCH_COL), legend: true },
@@ -170,6 +170,93 @@ export function firmRequirements(Plot, reqs, firm, std, width) {
       Plot.barX(r, { x: "v", y: "lab", fill: "area", rx: 3, insetTop: 3, insetBottom: 3 }),
       Plot.text(r, { x: "v", y: "lab", text: d => r0(d.v), dx: 12, fontSize: 10 }),
       Plot.tip(r, Plot.pointerY({ x: "v", y: "lab", title: d => `${d.area}\n${d.name}\nMatch: ${MATCH[d.match]}\nScore: ${r0(d.v)}` }))
+    ]
+  });
+}
+
+// ======================= readiness ladder =======================
+export const STEP_NAMES = ["Not started", "Foundations", "Climate basics", "Climate risk", "S2-aligned"];
+export const STEP_COL = ["#c9c6bd", "#eda100", "#8fb8ea", "#2a78d6", "#1a4f9c"];
+export const STEP_DESC = [
+  "Missing board oversight or a sustainability report",
+  "Board oversight of sustainability + a sustainability report",
+  "+ a climate policy and a GHG emissions figure",
+  "+ climate risks assessed and the financial effect identified",
+  "+ reports under an international climate standard and quantifies climate finance"];
+
+// Ladder vs Yes ratio: where a simple % misleads
+export function yesVsStage(Plot, lad, width) {
+  const hi = lad.filter(d => d.yes >= 75 && d.stage <= 1), lo = lad.filter(d => d.yes < 75 && d.stage >= 3);
+  const flag = new Set([...hi, ...lo].map(d => d.firm));
+  const jit = d => d.stage + ((d.firm.charCodeAt(0) + d.firm.charCodeAt(1)) % 5 - 2) * 0.09;
+  return Plot.plot({
+    width, height: 400, marginLeft: 120, marginRight: 30,
+    x: { domain: [38, 102], label: "Yes ratio, % of Yes/No questions →", grid: true },
+    y: { domain: [-0.5, 4.5], ticks: [0, 1, 2, 3, 4], tickFormat: k => `${k} ${STEP_NAMES[k]}`, label: "↑ Ladder step", grid: true },
+    color: { domain: Object.keys(SECTOR_COL), range: Object.values(SECTOR_COL), legend: true },
+    marks: [
+      Plot.rect([{ x1: 75, x2: 102, y1: -0.5, y2: 1.5 }], { x1: "x1", x2: "x2", y1: "y1", y2: "y2", fill: "#eb6834", fillOpacity: 0.08 }),
+      Plot.rect([{ x1: 38, x2: 75, y1: 2.5, y2: 4.5 }], { x1: "x1", x2: "x2", y1: "y1", y2: "y2", fill: "#1baf7a", fillOpacity: 0.08 }),
+      Plot.text([{ x: 101, y: -0.35 }], { x: "x", y: "y", text: () => "High Yes ratio, but stuck low", textAnchor: "end", fontSize: 11, fontWeight: 600, fill: "#c4501f" }),
+      Plot.text([{ x: 39, y: 4.35 }], { x: "x", y: "y", text: () => "Fewer Yes answers, but further up", textAnchor: "start", fontSize: 11, fontWeight: 600, fill: "#138a5f" }),
+      Plot.dot(lad.filter(d => !flag.has(d.firm)), { x: "yes", y: jit, r: 7, fill: "sector", stroke: "white", strokeWidth: 1.5 }),
+      Plot.dot(lad.filter(d => flag.has(d.firm)), { x: "yes", y: jit, r: 9, fill: "sector", stroke: "currentColor", strokeWidth: 2.5 }),
+      Plot.text(lad, { x: "yes", y: jit, text: "firm", dy: -15, fontSize: 10.5, fontWeight: d => flag.has(d.firm) ? 700 : 400, fillOpacity: d => flag.has(d.firm) ? 1 : 0.6 }),
+      Plot.tip(lad, Plot.pointer({ x: "yes", y: jit, title: d => `${d.firm} · ${d.sector}\nYes ratio: ${r0(d.yes)}%\nLadder: step ${d.stage}, ${STEP_NAMES[d.stage]}\nS2 essentials missing: ${d.n_missing} of 8` }))
+    ]
+  });
+}
+
+// Funnel: companies reaching each step
+export function ladderFunnel(Plot, funnel, blockers, width) {
+  const f = funnel.filter(d => d.step > 0).map(d => ({ ...d, lab: `${d.step} · ${d.name}`, share: d.at_or_above / 23 }));
+  const blk = (k) => blockers.filter(b => b.step === k && b.missing > 0).map(b => `${b.cond.toLowerCase()} (${b.missing})`).join(", ");
+  return Plot.plot({
+    width, height: 260, marginLeft: 140, marginRight: 20,
+    x: { domain: [0, 23], label: "Companies at this step or higher →", grid: true },
+    y: { domain: f.map(d => d.lab), label: null, tickSize: 0 },
+    marks: [
+      Plot.barX(f, { x: 23, y: "lab", fill: "currentColor", fillOpacity: 0.05, rx: 4, insetTop: 6, insetBottom: 6 }),
+      Plot.barX(f, { x: "at_or_above", y: "lab", fill: d => STEP_COL[d.step], rx: 4, insetTop: 6, insetBottom: 6 }),
+      Plot.text(f, { x: "at_or_above", y: "lab", text: d => `${d.at_or_above} (${r0(100 * d.share)}%)`, dx: 8, textAnchor: "start", fontSize: 12, fontWeight: 700 }),
+      Plot.tip(f, Plot.pointerY({ x: "at_or_above", y: "lab", title: d => `Step ${d.step}: ${d.name}\n${d.at_or_above} of 23 companies reach it\nBlocks the companies one step below: ${blk(d.step) || "—"}` }))
+    ]
+  });
+}
+
+// To-do grid: companies x 8 essentials
+export function todoGrid(Plot, lad, items, width) {
+  const order = lad.slice().sort((a, b) => b.stage - a.stage || a.n_missing - b.n_missing || b.yes - a.yes).map(d => d.firm);
+  const cells = lad.flatMap(d => items.map(it => ({ firm: d.firm, key: it.key, ok: d[it.key] === 1, it, stage: d.stage })));
+  const xlab = Object.fromEntries(items.map(it => [it.key, it.key]));
+  return Plot.plot({
+    width, height: 22 * lad.length + 80, marginLeft: 100, marginTop: 36,
+    x: { domain: items.map(it => it.key), axis: "top", label: null, tickSize: 0, tickFormat: k => `Step ${k}` },
+    y: { domain: order, label: null, tickSize: 0, tickFormat: f => { const d = lad.find(x => x.firm === f); return `${f}  ${d.stage}`; } },
+    marks: [
+      Plot.cell(cells, { x: "key", y: "firm", fill: d => d.ok ? "#1baf7a" : "#eb6834", fillOpacity: d => d.ok ? 0.85 : 0.18, inset: 1.5, rx: 4 }),
+      Plot.text(cells, { x: "key", y: "firm", text: d => d.ok ? "✓" : "✗", fill: d => d.ok ? "white" : "#c4501f", fontSize: 12, fontWeight: 700 }),
+      Plot.tip(cells, Plot.pointer({ x: "key", y: "firm", title: d => `${d.firm} · now at step ${d.stage}\n${d.it.key} ${d.it.name}\nQuestions: ${d.it.codes} · ${d.it.para}\n${d.ok ? "✓ In place" : "✗ Missing"}` }))
+    ]
+  });
+}
+
+// Ladder step by cohort
+export function cohortSteps(Plot, lad, width) {
+  const rows = [];
+  for (const c of ["A", "B", "C"]) for (let k = 0; k <= 4; k++) {
+    const f = lad.filter(d => d.cohort === c && d.stage === k);
+    if (f.length) rows.push({ cohort: COHORT[c], step: `${k} ${STEP_NAMES[k]}`, k, n: f.length, firms: f.map(d => d.firm).join(", "), tot: lad.filter(d => d.cohort === c).length });
+  }
+  return Plot.plot({
+    width, height: 220, marginLeft: 200,
+    x: { label: "Companies →", grid: true },
+    y: { domain: Object.values(COHORT), label: null },
+    color: { domain: STEP_NAMES.map((s, k) => `${k} ${s}`), range: STEP_COL, legend: true },
+    marks: [
+      Plot.barX(rows, Plot.stackX({ x: "n", y: "cohort", fill: "step", z: "step", order: "k", insetTop: 8, insetBottom: 8, rx: 3 })),
+      Plot.text(rows, Plot.stackX({ x: "n", y: "cohort", z: "step", order: "k", text: d => d.n, fill: d => d.k >= 3 ? "white" : "black", fontWeight: 700 })),
+      Plot.tip(rows, Plot.pointer(Plot.stackX({ x: "n", y: "cohort", z: "step", order: "k", title: d => `${d.cohort}\nStep ${d.step}: ${d.n} of ${d.tot}\n${d.firms}` })))
     ]
   });
 }
