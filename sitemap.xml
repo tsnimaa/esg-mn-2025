@@ -1,31 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://tsnimaa.github.io/esg-mn-2025/en-explorer.html</loc>
-    <lastmod>2026-12-23T08:57:53.185Z</lastmod>
+    <loc>https://tsnimaa.github.io/esg-mn-2025/en-readiness.html</loc>
+    <lastmod>2026-12-24T04:35:36.498Z</lastmod>
   </url>
   <url>
-    <loc>https://tsnimaa.github.io/esg-mn-2025/en.html</loc>
-    <lastmod>2026-12-23T08:57:53.125Z</lastmod>
-  </url>
-  <url>
-    <loc>https://tsnimaa.github.io/esg-mn-2025/explorer.html</loc>
-    <lastmod>2026-12-23T08:57:53.308Z</lastmod>
-  </url>
-  <url>
-    <loc>https://tsnimaa.github.io/esg-mn-2025/index.html</loc>
-    <lastmod>2026-12-23T08:57:53.366Z</lastmod>
-  </url>
-  <url>
-    <loc>https://tsnimaa.github.io/esg-mn-2025/paper.html</loc>
-    <lastmod>2026-12-23T08:57:53.441Z</lastmod>
+    <loc>https://tsnimaa.github.io/esg-mn-2025/en-paper.html</loc>
+    <lastmod>2026-12-23T08:57:53.247Z</lastmod>
   </url>
   <url>
     <loc>https://tsnimaa.github.io/esg-mn-2025/data.html</loc>
     <lastmod>2026-12-23T08:57:53.065Z</lastmod>
   </url>
   <url>
-    <loc>https://tsnimaa.github.io/esg-mn-2025/en-paper.html</loc>
-    <lastmod>2026-12-23T08:57:53.247Z</lastmod>
+    <loc>https://tsnimaa.github.io/esg-mn-2025/paper.html</loc>
+    <lastmod>2026-12-23T08:57:53.441Z</lastmod>
+  </url>
+  <url>
+    <loc>https://tsnimaa.github.io/esg-mn-2025/index.html</loc>
+    <lastmod>2026-12-23T08:57:53.366Z</lastmod>
+  </url>
+  <url>
+    <loc>https://tsnimaa.github.io/esg-mn-2025/explorer.html</loc>
+    <lastmod>2026-12-23T08:57:53.308Z</lastmod>
+  </url>
+  <url>
+    <loc>https://tsnimaa.github.io/esg-mn-2025/en.html</loc>
+    <lastmod>2026-12-23T08:57:53.125Z</lastmod>
+  </url>
+  <url>
+    <loc>https://tsnimaa.github.io/esg-mn-2025/en-explorer.html</loc>
+    <lastmod>2026-12-23T08:57:53.185Z</lastmod>
   </url>
 </urlset>
